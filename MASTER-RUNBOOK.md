@@ -177,3 +177,23 @@ Zmiany wprowadzane przez `nmcli connection modify` zapisują się na stałe w pl
 | **Staging Area** | Poczekalnia w Gicie — miejsce, do którego trafiają pliki po `git add` przed wykonaniem `git commit`. |
 | **Commit** | Migawka (punkt zapisu) zmian w historii repozytorium opatrzona unikalnym identyfikatorem i opisem. |
 | **Upstream (`-u`)** | Zdalna gałąź powiązana z naszą lokalną gałęzią (pozwala używać skróconego `git push`). |
+
+## 6. Diagnostyka Warstwowa Sieci (4-Piętrowy Model L1) & Szybkie Naprawy Windows
+
+### 4-Piętrowa Diagnostyka Sieci (od dołu do góry — zatrzymujemy się na pierwszym błędzie)
+1. **Piętro 1 — Konfiguracja lokalna klienta (IP / Brama / DNS):**
+   * Komenda: `ipconfig /all`
+   * Cel: sprawdzenie, czy klient ma poprawny adres IP (`192.168.117.x`), bramę oraz DNS (`192.168.117.10`), czy adres awaryjny APIPA (`169.254.x.x`).
+2. **Piętro 2 — Łączność sieciowa po IP (ICMP):**
+   * Komenda: `ping 192.168.117.20`
+   * Cel: weryfikacja trasy i osiągalności hosta po samym numerze IP (bez udziału DNS).
+3. **Piętro 3 — Rozwiązywanie nazw (DNS):**
+   * Komenda: `nslookup intranet.lab.wsei.local`
+   * Cel: bezpośrednie odpytanie serwera DNS (`DC01`) o rekord **Host (A)**; w razie nieaktualnych wpisów u klienta: `ipconfig /flushdns`.
+4. **Piętro 4 — Port usługi / Aplikacja:**
+   * Komenda (PowerShell): `Test-NetConnection 192.168.117.20 -Port 80`
+   * Cel: sprawdzenie, czy docelowa usługa (np. `nginx` na porcie `80`) nasłuchuje i nie jest blokowana przez zaporę (`firewalld`).
+
+### Szybkie Naprawy Windows (Help Desk L1)
+* **Zablokowana kolejka wydruku:** zatrzymać usługę `Print Spooler` (`spooler`), wyczyścić zawartość katalogu `C:\Windows\System32\spool\PRINTERS`, uruchomić usługę ponownie.
+* **Odświeżenie grup w tokenie użytkownika po zmianach w AD:** `gpupdate /force`, weryfikacja przez `whoami /groups`, a następnie pełne wylogowanie i ponowne zalogowanie (`Logoff` / `Logon`).
